@@ -456,84 +456,53 @@
 
 
 
-  /* ------------------------------------------------- festive route marquee */
-  /* A dotted route line under the navigation with FG pins and a small coach
-     running along it, plus faint motes over the dark hero. Styles live in
-     css/site.css. Built here so the 14 page headers stay untouched.
 
-     Season: 1 December – 6 January. To force it on or off outside those
-     dates, set FESTIVE_OVERRIDE below to true or false, or add ?festive=1
-     (on) / ?festive=0 (off) to any page address for a quick look. */
-  var FESTIVE_OVERRIDE = null;   // null = follow the dates
+  /* --------------------------------------------------- Christmas hat on logo */
+  /* Drops a small hat onto the logo roundel in the header and the footer,
+     tipped to the right. Styles live in css/site.css. Done here so the logo
+     markup in all 14 pages stays as it is and the whole thing can be lifted
+     out again by deleting this function.
 
-  function festiveOn() {
+     Season: 1 December – 6 January. Set HAT_OVERRIDE to true or false to
+     pin it, or add ?hat=1 (on) / ?hat=0 (off) to any page address. */
+  var HAT_OVERRIDE = null;   // null = follow the dates
+
+  function hatOn() {
     var q = window.location.search;
-    if (/[?&]festive=1/.test(q)) return true;
-    if (/[?&]festive=0/.test(q)) return false;
-    if (FESTIVE_OVERRIDE !== null) return FESTIVE_OVERRIDE;
+    if (/[?&]hat=1/.test(q)) return true;
+    if (/[?&]hat=0/.test(q)) return false;
+    if (HAT_OVERRIDE !== null) return HAT_OVERRIDE;
     var d = new Date(), m = d.getMonth(), day = d.getDate();
     return (m === 11 && day >= 1) || (m === 0 && day <= 6);
   }
 
-  function festive() {
-    if (!festiveOn()) return;
+  var HAT_SVG =
+    '<svg viewBox="0 0 100 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      /* the cone, leaning to the right */
+      '<path d="M14 54 C20 24 46 6 72 9 C80 11 86 13 88 19 C80 27 68 35 64 56 Z" fill="#E84C30"/>' +
+      /* a darker fold underneath so it does not read flat */
+      '<path d="M64 56 C68 35 80 27 88 19 C86 30 78 44 70 57 Z" fill="#C63C23"/>' +
+      /* fur brim */
+      '<rect x="4" y="43" width="68" height="20" rx="10" fill="#ffffff" transform="rotate(-5 38 53)"/>' +
+      /* bobble */
+      '<circle class="fg-hat-pom" cx="90" cy="17" r="9.5" fill="#ffffff"/>' +
+    '</svg>';
 
-    var header = document.querySelector('header');
-    if (!header || header.querySelector('.fg-fest')) return;
-
-    /* --- the strip under the navigation --- */
-    var strip = document.createElement('div');
-    strip.className = 'fg-fest';
-    strip.setAttribute('aria-hidden', 'true');
-
-    var line = document.createElement('div');
-    line.className = 'fg-fest-line';
-    strip.appendChild(line);
-
-    for (var i = 1; i <= 8; i++) {
-      var pin = document.createElement('span');
-      pin.className = 'fg-fest-pin';
-      pin.style.left = ((i / 9) * 100).toFixed(1) + '%';
-      pin.style.animationDelay = (i * 0.22).toFixed(2) + 's';
-      strip.appendChild(pin);
-    }
-
-    var run = document.createElement('div');
-    run.className = 'fg-fest-run';
-    run.innerHTML = '<span class="fg-fest-beam"></span><span class="fg-fest-bus"></span>';
-    strip.appendChild(run);
-
-    header.appendChild(strip);
-
-    /* --- motes, but only where there is a dark hero to show them on --- */
-    var host = null;
-    var candidates = document.querySelectorAll('main .bg-slate-900, main .bg-slate-950');
-    for (var c = 0; c < candidates.length; c++) {
-      var el = candidates[c];
-      if (el.offsetHeight > 240 && el.getBoundingClientRect().top < 900) { host = el; break; }
-    }
-    if (!host) return;
-    if (window.getComputedStyle(host).position === 'static') host.style.position = 'relative';
-
-    var box = document.createElement('div');
-    box.className = 'fg-motes';
-    box.setAttribute('aria-hidden', 'true');
-
-    for (var n = 0; n < 24; n++) {
-      var mote = document.createElement('span');
-      mote.className = 'fg-mote' + (n % 4 === 0 ? ' is-red' : '');
-      var size = (2 + Math.random() * 3).toFixed(1) + 'px';
-      mote.style.width = size;
-      mote.style.height = size;
-      mote.style.left = (Math.random() * 100).toFixed(1) + '%';
-      mote.style.top = (Math.random() * 100).toFixed(1) + '%';
-      mote.style.setProperty('--fg-dx', (Math.random() * 260 - 130).toFixed(0) + 'px');
-      mote.style.setProperty('--fg-dy', (-80 - Math.random() * 220).toFixed(0) + 'px');
-      mote.style.animationDuration = (12 + Math.random() * 14).toFixed(1) + 's';
-      mote.style.animationDelay = (-Math.random() * 24).toFixed(1) + 's';
-      box.appendChild(mote);
-    }
-    host.appendChild(box);
+  function santaHat() {
+    if (!hatOn()) return;
+    /* the roundel is the only SVG on the page drawn with this viewBox, so it
+       matches the logo in the header and in the footer and nothing else */
+    var logos = document.querySelectorAll('svg[viewBox="280 120 450 650"]');
+    Array.prototype.forEach.call(logos, function (logo) {
+      var host = logo.parentElement;
+      if (!host || host.querySelector('.fg-hat')) return;
+      host.classList.add('fg-hat-host');
+      var hat = document.createElement('span');
+      hat.className = 'fg-hat';
+      hat.setAttribute('aria-hidden', 'true');
+      hat.innerHTML = HAT_SVG;
+      host.appendChild(hat);
+    });
   }
 
   /* -------------------------------------------------------- hash scrolling */
@@ -565,7 +534,7 @@
     safe('dialogs', dialogs);
     safe('announcement', announcement);
     safe('forms', forms);
-    safe('festive', festive);
+    safe('santaHat', santaHat);
     safe('hashScroll', hashScroll);
     safe('markCurrentNav', markCurrentNav);
   });
