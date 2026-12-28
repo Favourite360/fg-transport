@@ -384,3 +384,131 @@ select.appearance-none {
   .md\:h-80 { height: 20rem; }
   .md\:h-96 { height: 24rem; }
 }
+
+/* --- Festive route marquee (seasonal) -------------------------------------
+   A dotted route line under the navigation with FG pins and a small coach
+   running along it, plus faint waypoint motes drifting over the dark hero.
+   Injected by js/main.js (see `festive`) so no page markup repeats it.
+   Shows 1 December – 6 January; ?festive=1 forces it on, ?festive=0 off.   */
+
+.fg-fest {
+  position: relative;
+  z-index: 1;
+  height: 28px;
+  overflow: hidden;
+  pointer-events: none;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  /* carries the navigation bar's own backdrop so the strip reads as part of
+     the header rather than a band floating on the page behind it */
+  background:
+    linear-gradient(to bottom, rgb(232 76 48 / 0.22), rgb(232 76 48 / 0) 75%),
+    rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+}
+.fg-fest-line {
+  position: absolute;
+  left: 0; right: 0; top: 11px;
+  height: 2px;
+  opacity: 0.5;
+  background-image: linear-gradient(to right, rgb(255 255 255 / 0.5) 55%, rgb(255 255 255 / 0) 0);
+  background-size: 14px 2px;
+  background-repeat: repeat-x;
+}
+.fg-fest-pin {
+  position: absolute;
+  top: 6px;
+  width: 11px; height: 11px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #E84C30;
+  box-shadow: 0 0 0 2px rgb(232 76 48 / 0.22);
+  /* a slow staggered twinkle, so the pins read as festive lights as well as
+     map markers. Delays are set per pin in js/main.js. */
+  animation: fg-fest-pin-glow 2.8s ease-in-out infinite;
+}
+@keyframes fg-fest-pin-glow {
+  0%, 100% { opacity: 0.7;  box-shadow: 0 0 0 2px rgb(232 76 48 / 0.18); }
+  50%      { opacity: 1;    box-shadow: 0 0 9px 3px rgb(232 76 48 / 0.5); }
+}
+.fg-fest-pin::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #fff;
+}
+.fg-fest-run {
+  position: absolute;
+  top: 3px; left: -60px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: fg-fest-travel 16s linear infinite;
+}
+.fg-fest-beam {
+  width: 28px; height: 3px;
+  border-radius: 999px;
+  filter: blur(1px);
+  background: linear-gradient(to right, rgb(255 210 150 / 0), rgb(255 210 150 / 0.9));
+}
+.fg-fest-bus {
+  position: relative;
+  width: 22px; height: 11px;
+  border-radius: 3px 5px 3px 3px;
+  background: linear-gradient(180deg, #19a8a0, #0d7f7a);
+  box-shadow: 0 0 12px rgb(255 200 130 / 0.5);
+}
+/* windscreen */
+.fg-fest-bus::before {
+  content: "";
+  position: absolute;
+  right: 2px; top: 2px;
+  width: 6px; height: 4px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.75);
+}
+/* headlight */
+.fg-fest-bus::after {
+  content: "";
+  position: absolute;
+  right: -2px; top: 4px;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: #ffd79a;
+  box-shadow: 0 0 8px 2px rgb(255 200 130 / 0.9);
+}
+@keyframes fg-fest-travel {
+  from { left: -60px; }
+  to   { left: 100%; }
+}
+
+/* waypoint motes, only over a dark hero */
+.fg-motes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fg-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.55);
+  animation: fg-mote-drift linear infinite;
+}
+.fg-mote.is-red { background: rgb(232 76 48 / 0.8); }
+@keyframes fg-mote-drift {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  15%  { opacity: 0.9; }
+  85%  { opacity: 0.55; }
+  100% { transform: translate3d(var(--fg-dx), var(--fg-dy), 0); opacity: 0; }
+}
+
+/* a still version for anyone who asks the browser for less movement */
+@media (prefers-reduced-motion: reduce) {
+  .fg-fest-run { animation: none; left: 42%; }
+  .fg-fest-pin { animation: none; opacity: 0.9; }
+  .fg-mote { animation: none; opacity: 0.5; }
+}
