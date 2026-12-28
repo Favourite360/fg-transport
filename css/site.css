@@ -422,8 +422,11 @@ select.appearance-none {
 .fg-flyer-kicker { display: inline-block; }
 .fg-flyer-kicker .fg-hat {
   width: 1.12em;
-  top: -0.46em;
-  right: -0.30em;
+  top: -0.34em;
+  right: -0.46em;
+  /* a steeper tilt than the logo hats so it perches on the corner of the
+     final N and overhangs its edge, rather than sitting flat on top */
+  transform: rotate(20deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
