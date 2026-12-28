@@ -463,15 +463,16 @@
      markup in all 14 pages stays as it is and the whole thing can be lifted
      out again by deleting this function.
 
-     Season: 1 December – 6 January. Set HAT_OVERRIDE to true or false to
-     pin it, or add ?hat=1 (on) / ?hat=0 (off) to any page address. */
-  var HAT_OVERRIDE = null;   // null = follow the dates
+     Season: 1 December – 6 January, shared with the fairy lights below.
+     Set FESTIVE_OVERRIDE to true or false to pin both, or add ?festive=1
+     (on) / ?festive=0 (off) to any page address. */
+  var FESTIVE_OVERRIDE = null;   // null = follow the dates
 
-  function hatOn() {
+  function festiveOn() {
     var q = window.location.search;
-    if (/[?&]hat=1/.test(q)) return true;
-    if (/[?&]hat=0/.test(q)) return false;
-    if (HAT_OVERRIDE !== null) return HAT_OVERRIDE;
+    if (/[?&](festive|hat)=1/.test(q)) return true;
+    if (/[?&](festive|hat)=0/.test(q)) return false;
+    if (FESTIVE_OVERRIDE !== null) return FESTIVE_OVERRIDE;
     var d = new Date(), m = d.getMonth(), day = d.getDate();
     return (m === 11 && day >= 1) || (m === 0 && day <= 6);
   }
@@ -489,7 +490,7 @@
     '</svg>';
 
   function santaHat() {
-    if (!hatOn()) return;
+    if (!festiveOn()) return;
     /* the roundel is the only SVG on the page drawn with this viewBox, so it
        matches the logo in the header and in the footer and nothing else */
     var logos = document.querySelectorAll('svg[viewBox="280 120 450 650"]');
@@ -503,6 +504,51 @@
       hat.innerHTML = HAT_SVG;
       host.appendChild(hat);
     });
+  }
+
+
+  /* ------------------------------------------- coach fairy lights in header */
+  /* A wire of warm bulbs strung under the navigation, lighting up in
+     sequence. Styles live in css/site.css. Same season as the hat; delete
+     this function and its safe() call to remove the whole thing. */
+  function coachLights() {
+    if (!festiveOn()) return;
+    var header = document.querySelector('header');
+    if (!header || header.querySelector('.fg-lights')) return;
+
+    var W = 1600, H = 30, count = 26, sag = 11;
+    var colours = ['#FFC24A', '#FF8A3D', '#FFE9B0', '#E84C30'];
+    var wire = 'M0 2';
+    var bulbs = '';
+
+    for (var i = 0; i < count; i++) {
+      var x0 = (i / count) * W;
+      var x1 = ((i + 1) / count) * W;
+      var mid = (x0 + x1) / 2;
+      wire += ' Q ' + mid.toFixed(1) + ' ' + (2 + sag) + ' ' + x1.toFixed(1) + ' 2';
+
+      var c = colours[i % colours.length];
+      bulbs +=
+        '<g class="fg-bulb" style="animation-delay:' + (i * 0.12).toFixed(2) + 's">' +
+          '<line x1="' + x1.toFixed(1) + '" y1="2" x2="' + x1.toFixed(1) + '" y2="9"' +
+            ' stroke="rgba(255,255,255,.25)" stroke-width="1"/>' +
+          '<circle cx="' + x1.toFixed(1) + '" cy="15" r="8" fill="' + c + '"' +
+            ' opacity=".4" filter="url(#fg-soft)"/>' +
+          '<circle cx="' + x1.toFixed(1) + '" cy="15" r="3.4" fill="' + c + '"/>' +
+        '</g>';
+    }
+
+    var strip = document.createElement('div');
+    strip.className = 'fg-lights';
+    strip.setAttribute('aria-hidden', 'true');
+    strip.innerHTML =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" focusable="false">' +
+        '<defs><filter id="fg-soft" x="-80%" y="-80%" width="260%" height="260%">' +
+          '<feGaussianBlur stdDeviation="3.5"/></filter></defs>' +
+        '<path class="fg-wire" d="' + wire + '"/>' + bulbs +
+      '</svg>';
+
+    header.appendChild(strip);
   }
 
   /* -------------------------------------------------------- hash scrolling */
@@ -535,6 +581,7 @@
     safe('announcement', announcement);
     safe('forms', forms);
     safe('santaHat', santaHat);
+    safe('coachLights', coachLights);
     safe('hashScroll', hashScroll);
     safe('markCurrentNav', markCurrentNav);
   });
