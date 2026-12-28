@@ -455,6 +455,87 @@
   }
 
 
+
+  /* ------------------------------------------------- festive route marquee */
+  /* A dotted route line under the navigation with FG pins and a small coach
+     running along it, plus faint motes over the dark hero. Styles live in
+     css/site.css. Built here so the 14 page headers stay untouched.
+
+     Season: 1 December – 6 January. To force it on or off outside those
+     dates, set FESTIVE_OVERRIDE below to true or false, or add ?festive=1
+     (on) / ?festive=0 (off) to any page address for a quick look. */
+  var FESTIVE_OVERRIDE = null;   // null = follow the dates
+
+  function festiveOn() {
+    var q = window.location.search;
+    if (/[?&]festive=1/.test(q)) return true;
+    if (/[?&]festive=0/.test(q)) return false;
+    if (FESTIVE_OVERRIDE !== null) return FESTIVE_OVERRIDE;
+    var d = new Date(), m = d.getMonth(), day = d.getDate();
+    return (m === 11 && day >= 1) || (m === 0 && day <= 6);
+  }
+
+  function festive() {
+    if (!festiveOn()) return;
+
+    var header = document.querySelector('header');
+    if (!header || header.querySelector('.fg-fest')) return;
+
+    /* --- the strip under the navigation --- */
+    var strip = document.createElement('div');
+    strip.className = 'fg-fest';
+    strip.setAttribute('aria-hidden', 'true');
+
+    var line = document.createElement('div');
+    line.className = 'fg-fest-line';
+    strip.appendChild(line);
+
+    for (var i = 1; i <= 8; i++) {
+      var pin = document.createElement('span');
+      pin.className = 'fg-fest-pin';
+      pin.style.left = ((i / 9) * 100).toFixed(1) + '%';
+      pin.style.animationDelay = (i * 0.22).toFixed(2) + 's';
+      strip.appendChild(pin);
+    }
+
+    var run = document.createElement('div');
+    run.className = 'fg-fest-run';
+    run.innerHTML = '<span class="fg-fest-beam"></span><span class="fg-fest-bus"></span>';
+    strip.appendChild(run);
+
+    header.appendChild(strip);
+
+    /* --- motes, but only where there is a dark hero to show them on --- */
+    var host = null;
+    var candidates = document.querySelectorAll('main .bg-slate-900, main .bg-slate-950');
+    for (var c = 0; c < candidates.length; c++) {
+      var el = candidates[c];
+      if (el.offsetHeight > 240 && el.getBoundingClientRect().top < 900) { host = el; break; }
+    }
+    if (!host) return;
+    if (window.getComputedStyle(host).position === 'static') host.style.position = 'relative';
+
+    var box = document.createElement('div');
+    box.className = 'fg-motes';
+    box.setAttribute('aria-hidden', 'true');
+
+    for (var n = 0; n < 24; n++) {
+      var mote = document.createElement('span');
+      mote.className = 'fg-mote' + (n % 4 === 0 ? ' is-red' : '');
+      var size = (2 + Math.random() * 3).toFixed(1) + 'px';
+      mote.style.width = size;
+      mote.style.height = size;
+      mote.style.left = (Math.random() * 100).toFixed(1) + '%';
+      mote.style.top = (Math.random() * 100).toFixed(1) + '%';
+      mote.style.setProperty('--fg-dx', (Math.random() * 260 - 130).toFixed(0) + 'px');
+      mote.style.setProperty('--fg-dy', (-80 - Math.random() * 220).toFixed(0) + 'px');
+      mote.style.animationDuration = (12 + Math.random() * 14).toFixed(1) + 's';
+      mote.style.animationDelay = (-Math.random() * 24).toFixed(1) + 's';
+      box.appendChild(mote);
+    }
+    host.appendChild(box);
+  }
+
   /* -------------------------------------------------------- hash scrolling */
   function hashScroll() {
     if (!window.location.hash) return;
@@ -484,6 +565,7 @@
     safe('dialogs', dialogs);
     safe('announcement', announcement);
     safe('forms', forms);
+    safe('festive', festive);
     safe('hashScroll', hashScroll);
     safe('markCurrentNav', markCurrentNav);
   });
