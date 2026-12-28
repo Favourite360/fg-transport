@@ -416,6 +416,16 @@ select.appearance-none {
   50%      { transform: translate(-1px, 1.5px) rotate(-4deg); }
 }
 
+/* on the announcement headline: the <p> is made inline-block so its box hugs
+   the words and the hat lands on the final letter rather than out at the edge
+   of the dialog. Sized in em so it tracks the headline's clamp() font-size. */
+.fg-flyer-kicker { display: inline-block; }
+.fg-flyer-kicker .fg-hat {
+  width: 1.12em;
+  top: -0.46em;
+  right: -0.30em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fg-hat .fg-hat-pom { animation: none; }
 }
