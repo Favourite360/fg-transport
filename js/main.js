@@ -493,9 +493,7 @@
     if (!festiveOn()) return;
     /* the roundel is the only SVG on the page drawn with this viewBox, so it
        matches the logo in the header and in the footer and nothing else */
-    var logos = document.querySelectorAll('svg[viewBox="280 120 450 650"]');
-    Array.prototype.forEach.call(logos, function (logo) {
-      var host = logo.parentElement;
+    function wearHat(host) {
       if (!host || host.querySelector('.fg-hat')) return;
       host.classList.add('fg-hat-host');
       var hat = document.createElement('span');
@@ -503,7 +501,15 @@
       hat.setAttribute('aria-hidden', 'true');
       hat.innerHTML = HAT_SVG;
       host.appendChild(hat);
+    }
+
+    var logos = document.querySelectorAll('svg[viewBox="280 120 450 650"]');
+    Array.prototype.forEach.call(logos, function (logo) {
+      wearHat(logo.parentElement);
     });
+
+    /* and one on the "Now Open" headline in the announcement */
+    wearHat(document.querySelector('.fg-flyer-kicker'));
   }
 
 
